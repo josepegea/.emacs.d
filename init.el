@@ -838,7 +838,11 @@
   :stream t
   :protocol "http"
   :host "localhost:9931"
-  :models '(qwen3-30b-a3b qwen3-coder-30b-a3b))
+  :models '(qwen3-30b-a3b
+            qwen3-coder-30b-a3b
+            ;; long context (256K) + vision; lets gptel send images
+            (qwen4-35b-a3b :capabilities (media)
+                           :mime-types ("image/png" "image/jpeg" "image/webp"))))
 
 (cond
  ((string-equal system-type "gnu/linux")
