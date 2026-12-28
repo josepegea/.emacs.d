@@ -89,10 +89,10 @@
  '(ns-alternate-modifier 'meta)
  '(org-agenda-files "~/.agenda_files")
  '(package-selected-packages
-   '(adoc-mode aider auto-dim-other-buffers browse-at-remote coffee-mode
-               company csv-mode dirvish embark-consult envrc
-               exec-path-from-shell flx-ido ghostel gnuplot gptel
-               graphviz-dot-mode groovy-mode haml-mode htmlize
+   '(adoc-mode agent-shell aider auto-dim-other-buffers browse-at-remote
+               coffee-mode company csv-mode dirvish embark-consult
+               envrc exec-path-from-shell flx-ido ghostel gnuplot
+               gptel graphviz-dot-mode groovy-mode haml-mode htmlize
                ido-vertical-mode inf-ruby jest jq-mode marginalia
                minitest multiple-cursors nix-mode orderless ox-reveal
                pgmacs prettier-rc rbenv rbs-mode restclient rspec-mode
@@ -864,6 +864,38 @@
                  (visual-line-mode 1)
                  (when (fboundp 'visual-wrap-prefix-mode)
                    (visual-wrap-prefix-mode 1)))))))
+
+;; agent-shell: ACP-based agents in a native buffer.
+;; Attaches to the bean-acp bridge on pidev over SSH (BuvaSoft/bean-flow#101).
+;; The bridge lists the live workers; pick one when the session opens.
+(defvar my/bean-acp-command
+  '("ssh" "-T" "pidev"
+    "/home/pi/.pi/agent/git/github.com/BuvaSoft/bean-flow/bin/bean-acp"
+    "--log" "/tmp/bean-acp.log")
+  "Command and arguments that start the bean-acp bridge.")
+
+(defun my/bean-acp-make-config ()
+  "Agent-shell configuration for the bean-acp bridge."
+  (agent-shell-make-agent-config
+   :identifier 'bean-acp
+   :mode-line-name "Bean"
+   :buffer-name "Bean"
+   :shell-prompt "Bean> "
+   :shell-prompt-regexp "Bean> "
+   :client-maker (lambda (buffer)
+                   (acp-make-client :command (car my/bean-acp-command)
+                                    :command-params (cdr my/bean-acp-command)
+                                    :context-buffer buffer))))
+
+(use-package agent-shell
+  :ensure t
+  :pin melpa
+  :init
+  (global-set-key (kbd "C-c g a") 'agent-shell)
+  :custom
+  (agent-shell-context-sources '(files region))
+  :config
+  (add-to-list 'agent-shell-agent-configs #'my/bean-acp-make-config))
 
 ;; Random keybindings
 (global-set-key (kbd "C-c j") 'json-pretty-print)
